@@ -38,6 +38,46 @@ During the development it is useful to build and install localy. For this use th
 
 To build a package, i.e. jar: `mvn clean package`. If everything is okay you should see `SUCCESS` in the output. The resulting package will be in the target (typically `$PROJECT_ROOT/target`) directory.
 
+## jar with dependencies VS jar without dependencies
+
+By default maven builds _thin-jar_, i.e. jar with only project classes.
+
+If you want to build a _fat-jar_, i.e. jar with all dependencies, use [maven-assembly-plugin](http://maven.apache.org/plugins/maven-assembly-plugin/):
+
+```xml
+
+<!-- pom.xml -->
+<!--...-->
+    <plugin>
+         <artifactId>maven-assembly-plugin</artifactId>
+         <executions>
+              <execution>
+                  <id>assembly</id>
+                  <!-- attach assembly to package maven phase -->
+                  <phase>package</phase>
+                  <goals>
+                      <goal>single</goal>
+                  </goals>
+                  <configuration>
+                      <appendAssemblyId>false</appendAssemblyId>
+                           <!-- include all dependencies -->
+                           <descriptorRefs>
+                              <descriptorRef>jar-with-dependencies</descriptorRef>
+                           </descriptorRefs>
+                           <!-- this makes resulting jar executable -->
+                           <archive>
+                                <manifest>
+                                    <mainClass>org.tango.project.Main</mainClass>
+                                </manifest>
+                            </archive>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+```
+
+The rule of thumb is to use _thin-jar_ for libraries and _fat-jar_ for applications. In the later case users will be able to simply download _fat-jar_ and run it using `java -jar <downloaded jar>`.
+
 To install a package into a local maven repo (`$HOME/.m2/repository` by default): `mvn clean install`
 
 To build a multi module project execute the commands mentioned above in the root of the project. Each module can be build and/or installed independently, using commands mentioned above in the corresponding module directory.
